@@ -24,5 +24,31 @@ services:
       timeout: 3s
       retries: 5
 
+  prometheus:
+    image: prom/prometheus:v3.14.0 # — берём готовый образ из реестра, а не собираем свой
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml # тот же приём монтирования, что мы видели с volume для данных базы, только теперь мы кладём свой файл внутрь контейнера — по пути, где Prometheus его ожидает.
+      - ./alert_rules.yml:/etc/prometheus/alert_rules.yml
+    ports:
+      - "9090:9090"
+
+  alertmanager:
+    image: prom/alertmanager:v0.34.0
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml
+    ports:
+      - "9093:9093"
+
+  grafana:
+    image: grafana/grafana:13.1.4
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning # та же идея с provisioning-папкой;
+      - grafana_data:/var/lib/grafana #, чтобы дашборды не терялись при пересоздании контейнера.
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD} #пароль администратора берётся из .env
+
 volumes:
   pgdata:
+  grafana_data:

@@ -1,0 +1,17 @@
+global:
+  scrape_interval: 5s #как часто Prometheus будет ходить за метриками. Глобальная настройка, применяется ко всем задачам опроса ниже.
+
+scrape_configs: # список задач опроса
+  - job_name: "guestbook" #произвольное имя задачи, для удобства чтения в интерфейсе Prometheus.
+    static_configs:
+      - targets: ["app:8000"] # куда именно ходить.
+
+rule_files: # список файлов с правилами, которые нужно загрузить и постоянно проверять.
+  - "alert_rules.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+# куда отправлять сработавшие алерты. Снова знакомая магия: alertmanager — это имя сервиса, который мы вот-
+#вот добавим в compose.yaml , а 9093 — стандартный порт alertmanager.

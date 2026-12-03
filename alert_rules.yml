@@ -1,0 +1,19 @@
+groups:
+  - name: guestbook-alerts
+    rules:
+      - alert: ServiceDown
+        expr: up{job="guestbook"} == 0 # up это специальная метрика, которую сам Prometheus создаёт для каждой цели опроса: 1 , если последний сбор метрик прошёл успешно, 0 — если нет.
+        for: 1m # не срабатывать на разовый сбой, подождать минуту: может, это просто перезапуск деплоя.
+        labels:
+          severity: critical # метка важности, пригодится для маршрутизации в alertmanager
+        annotations: # текст для людей:
+          summary: "guestbook недоступен" # короткий заголовок
+          description: "Prometheus не может опросить /metrics более 1 минуты." # подробности.
+      - alert: HighErrorRate
+        expr: (sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))) > 0.05 # expr: (...) > 0.05 — доля ошибок больше 5%.
+        for: 2m # условие должно продержаться 2 минуты подряд, а не мигнуть на секунду.
+        labels:
+          severity: critical
+        annotations:
+          summary: "Высокая доля ошибок в guestbook"
+          description: "Доля 5xx превышает 5% за последние 5 минут."
